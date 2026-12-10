@@ -1,7 +1,13 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useSpring,
+  useReducedMotion,
+} from "framer-motion";
+import { useRef, useState } from "react";
 
 const jobs = [
   {
@@ -31,7 +37,7 @@ const jobs = [
     period: "Jul 2019 - Feb 2022",
     points: [
       "Developed a React component library to be shared between different web squads, supporting micro-frontend architecture.",
-      "Implemented and tested critical web page functionality related to restaurants, payments, and checkout.",
+      "Implemented and tested core restaurant storefront and ordering UI flows across web squads.",
       "Mentored junior engineers and ensured pixel-perfect, responsive UI deliverables."
     ]
   },
@@ -82,11 +88,24 @@ const olderJobs = [
 
 export default function Experience() {
   const [showOlder, setShowOlder] = useState(false);
+  const timelineRef = useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 75%", "end 65%"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
 
   return (
     <section className="py-24" id="experience">
       <motion.div
-        initial={{ opacity: 0 }}
+        initial={prefersReducedMotion ? false : { opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
@@ -96,10 +115,38 @@ export default function Experience() {
           <div className="h-[1px] bg-gray-800 flex-1 ml-4"></div>
         </h2>
 
-        <div className="space-y-12">
+        <div ref={timelineRef} className="relative space-y-12">
+          {/* Background static track */}
+          <div
+            aria-hidden="true"
+            className="absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-gray-800/80"
+          />
+          {/* Scroll-linked glowing progress line */}
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleY: prefersReducedMotion ? 1 : smoothProgress }}
+            className="absolute left-0 top-2 bottom-2 w-[2px] origin-top rounded-full bg-gradient-to-b from-emerald-400 via-emerald-300 to-emerald-500 shadow-[0_0_12px_rgba(52,211,153,0.75)]"
+          />
+
           {jobs.map((job, idx) => (
-            <div key={idx} className="relative pl-8 border-l border-gray-800">
-              <div className="absolute w-3 h-3 bg-emerald-400 rounded-full -left-[6.5px] top-2"></div>
+            <motion.article
+              key={job.company}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{
+                duration: 0.45,
+                delay: prefersReducedMotion ? 0 : idx * 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="relative pl-8 group"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute -left-[5px] top-2 flex h-3 w-3 items-center justify-center"
+              >
+                <span className="h-3 w-3 rounded-full bg-emerald-400 ring-4 ring-gray-950 shadow-[0_0_10px_rgba(52,211,153,0.65)] transition-transform duration-300 group-hover:scale-125" />
+              </span>
               <h3 className="text-xl font-bold text-gray-200">
                 {job.role} <span className="text-emerald-400">@ {job.company}</span>
               </h3>
@@ -112,14 +159,15 @@ export default function Experience() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </motion.article>
           ))}
         </div>
 
         <div className="mt-12 text-center">
-          <button 
+          <button
+            type="button"
             onClick={() => setShowOlder(!showOlder)}
-            className="px-6 py-3 border border-emerald-400/50 text-emerald-400 hover:bg-emerald-400/10 rounded-lg transition-colors font-mono text-sm"
+            className="cursor-pointer px-6 py-3 border border-emerald-400/50 text-emerald-400 hover:bg-emerald-400/10 rounded-lg transition-colors font-mono text-sm"
           >
             {showOlder ? "Hide previous experience" : "Show previous experience (2005 - 2014)"}
           </button>
