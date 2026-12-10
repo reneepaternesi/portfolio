@@ -86,6 +86,76 @@ const olderJobs = [
   }
 ];
 
+function OlderExperienceTimeline({
+  prefersReducedMotion,
+}: {
+  prefersReducedMotion: boolean | null;
+}) {
+  const olderTimelineRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: olderTimelineRef,
+    offset: ["start 85%", "end 92%"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
+
+  return (
+    <div ref={olderTimelineRef} className="relative pt-12 pb-2">
+      {/* Background static track */}
+      <div
+        aria-hidden="true"
+        className="absolute left-0 top-14 bottom-2 w-[2px] rounded-full bg-gray-800/80"
+      />
+      {/* Scroll-linked glowing progress line */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleY: prefersReducedMotion ? 1 : smoothProgress }}
+        className="absolute left-0 top-14 bottom-2 w-[2px] origin-top rounded-full bg-gradient-to-b from-emerald-400/80 via-emerald-300/70 to-emerald-500/80 shadow-[0_0_12px_rgba(52,211,153,0.6)]"
+      />
+
+      <div className="space-y-12">
+        {olderJobs.map((job, idx) => (
+          <motion.article
+            key={job.company}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{
+              duration: 0.45,
+              delay: prefersReducedMotion ? 0 : idx * 0.06,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="relative pl-8 group"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute -left-[5px] top-2 flex h-3 w-3 items-center justify-center"
+            >
+              <span className="h-3 w-3 rounded-full bg-emerald-400/80 ring-4 ring-gray-950 shadow-[0_0_10px_rgba(52,211,153,0.5)] transition-transform duration-300 group-hover:scale-125" />
+            </span>
+            <h3 className="text-lg font-bold text-gray-300">
+              {job.role} <span className="text-emerald-400/80">@ {job.company}</span>
+            </h3>
+            <p className="text-xs font-mono text-gray-500 mb-3 mt-1">{job.period}</p>
+            <ul className="space-y-2">
+              {job.points.map((point, i) => (
+                <li key={i} className="text-gray-400 flex items-start text-sm">
+                  <span className="text-emerald-400/70 mr-2">▹</span>
+                  <span className="leading-relaxed">{point}</span>
+                </li>
+              ))}
+            </ul>
+          </motion.article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function Experience() {
   const [showOlder, setShowOlder] = useState(false);
   const timelineRef = useRef<HTMLDivElement | null>(null);
@@ -115,7 +185,7 @@ export default function Experience() {
           <div className="h-[1px] bg-gray-800 flex-1 ml-4"></div>
         </h2>
 
-        <div ref={timelineRef} className="relative space-y-12">
+        <div ref={timelineRef} className="relative">
           {/* Background static track */}
           <div
             aria-hidden="true"
@@ -128,39 +198,41 @@ export default function Experience() {
             className="absolute left-0 top-2 bottom-2 w-[2px] origin-top rounded-full bg-gradient-to-b from-emerald-400 via-emerald-300 to-emerald-500 shadow-[0_0_12px_rgba(52,211,153,0.75)]"
           />
 
-          {jobs.map((job, idx) => (
-            <motion.article
-              key={job.company}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{
-                duration: 0.45,
-                delay: prefersReducedMotion ? 0 : idx * 0.08,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="relative pl-8 group"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute -left-[5px] top-2 flex h-3 w-3 items-center justify-center"
+          <div className="space-y-12">
+            {jobs.map((job, idx) => (
+              <motion.article
+                key={job.company}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.45,
+                  delay: prefersReducedMotion ? 0 : idx * 0.08,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="relative pl-8 group"
               >
-                <span className="h-3 w-3 rounded-full bg-emerald-400 ring-4 ring-gray-950 shadow-[0_0_10px_rgba(52,211,153,0.65)] transition-transform duration-300 group-hover:scale-125" />
-              </span>
-              <h3 className="text-xl font-bold text-gray-200">
-                {job.role} <span className="text-emerald-400">@ {job.company}</span>
-              </h3>
-              <p className="text-sm font-mono text-gray-500 mb-4 mt-1">{job.period}</p>
-              <ul className="space-y-3">
-                {job.points.map((point, i) => (
-                  <li key={i} className="text-gray-400 flex items-start">
-                    <span className="text-emerald-400 mr-2">▹</span>
-                    <span className="text-sm leading-relaxed">{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </motion.article>
-          ))}
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-[5px] top-2 flex h-3 w-3 items-center justify-center"
+                >
+                  <span className="h-3 w-3 rounded-full bg-emerald-400 ring-4 ring-gray-950 shadow-[0_0_10px_rgba(52,211,153,0.65)] transition-transform duration-300 group-hover:scale-125" />
+                </span>
+                <h3 className="text-xl font-bold text-gray-200">
+                  {job.role} <span className="text-emerald-400">@ {job.company}</span>
+                </h3>
+                <p className="text-sm font-mono text-gray-500 mb-4 mt-1">{job.period}</p>
+                <ul className="space-y-3">
+                  {job.points.map((point, i) => (
+                    <li key={i} className="text-gray-400 flex items-start">
+                      <span className="text-emerald-400 mr-2">▹</span>
+                      <span className="text-sm leading-relaxed">{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.article>
+            ))}
+          </div>
         </div>
 
         <div className="mt-12 text-center">
@@ -175,29 +247,14 @@ export default function Experience() {
 
         <AnimatePresence>
           {showOlder && (
-            <motion.div 
-              initial={{ opacity: 0, height: 0 }}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="space-y-12 mt-12 overflow-hidden"
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="-ml-4 pl-4 overflow-hidden"
             >
-              {olderJobs.map((job, idx) => (
-                <div key={idx} className="relative pl-8 border-l border-gray-800/50">
-                  <div className="absolute w-2 h-2 bg-gray-600 rounded-full -left-[4.5px] top-2.5"></div>
-                  <h3 className="text-lg font-bold text-gray-300">
-                    {job.role} <span className="text-gray-500">@ {job.company}</span>
-                  </h3>
-                  <p className="text-xs font-mono text-gray-600 mb-3 mt-1">{job.period}</p>
-                  <ul className="space-y-2">
-                    {job.points.map((point, i) => (
-                      <li key={i} className="text-gray-500 flex items-start text-sm">
-                        <span className="text-gray-600 mr-2">▹</span>
-                        <span className="leading-relaxed">{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              <OlderExperienceTimeline prefersReducedMotion={prefersReducedMotion} />
             </motion.div>
           )}
         </AnimatePresence>
